@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cafeclic
+      POSTGRES_PASSWORD: cafeclic
+      POSTGRES_DB: cafeclic
+      TZ: Europe/Paris
+      PGTZ: Europe/Paris
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  api:
+    build: ./api
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://cafeclic:cafeclic@db:5432/cafeclic
+      JWT_SECRET: ${JWT_SECRET:-change-moi-en-production}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      AUTO_SEED: "true"
+      TZ: Europe/Paris
+    ports:
+      - "3000:3000"
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  donnees:
